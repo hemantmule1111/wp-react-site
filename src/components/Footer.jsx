@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { brand, social, helpfulLinks, contact } from '../data/content.js';
 import { services } from '../data/services.js';
 import Logo from './Logo.jsx';
+import AdSlot from './AdSlot.jsx';
 import useAsync from '../lib/useAsync.js';
 import { getVisitorCount } from '../lib/wp.js';
 
@@ -127,12 +128,17 @@ export default function Footer() {
         </div>
       </div>
 
+      {/* Google AdSense: "wpart Footer Ad" */}
+      <div className="container-x pb-6">
+        <AdSlot slot="7849817852" />
+      </div>
+
       {/* Bottom bar */}
       <div className="bg-[#07142f]">
         <VisitorCounter />
         <div className="container-x flex flex-col items-center justify-between gap-2 py-4 text-xs sm:flex-row">
           <p>© {new Date().getFullYear()} {brand}. All rights reserved.</p>
-          <p>Website Design and Developed by Article Hub</p>
+          <p>Designed and developed by WPArt, Navi Mumbai</p>
         </div>
       </div>
       <BackToTop />

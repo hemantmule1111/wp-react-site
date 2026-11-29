@@ -100,7 +100,8 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: /en/contact.php\nDisallow: /en/visitors.php\n\nSitemap: ${SITE.url}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\nDisallow: /en/send-enquiry.php
+Disallow: /en/plan-enquiry.php\nDisallow: /en/visitors.php\n\nSitemap: ${SITE.url}/sitemap.xml\n`
 );
 
 console.log(`SEO build: ${pages.length} pages, ${posts.length} blog posts, sitemap.xml and robots.txt written.`);
