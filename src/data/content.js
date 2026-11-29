@@ -114,6 +114,7 @@ export const social = [
 ];
 
 export const helpfulLinks = [
+  { label: 'WPArt Studio', to: '/studio' },
   { label: 'Home', to: '/' },
   { label: 'About', to: '/about' },
   { label: 'Services', to: '/services' },

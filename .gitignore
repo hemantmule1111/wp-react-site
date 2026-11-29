@@ -4,3 +4,6 @@ dist-pages
 .env
 .env.local
 server-upload
+
+# Server upload bundle
+*.zip

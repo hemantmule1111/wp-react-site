@@ -5,10 +5,14 @@ import Lightbox from './Lightbox.jsx';
 const SHOT_DIR = `${import.meta.env.BASE_URL}images/hr-software/`;
 const INTERVAL = 3500; // ms each screenshot stays before the next one fades in
 
-// Browser-window frame that cross-fades through a group of screenshots (see data/workpilotShots.js).
+// Browser-window frame that cross-fades through a group of screenshots (see data/workpilotShots.js),
+// or through any list passed as `images` ([{ src, label }]) with its own `domain` in the address bar.
 // Pauses on hover, only runs while on screen, and stays still for people who prefer reduced motion.
-export default function ScreenshotFrame({ group, alt, priority = false, className = '', offset = 0 }) {
-  const shots = shotGroups[group] || [];
+export default function ScreenshotFrame({ group, images, domain = 'hr.wpart.co.in', alt, priority = false, className = '', offset = 0 }) {
+  // Normalise both sources to [{ key, src, label }]
+  const shots = images
+    ? images.map((im) => ({ key: im.src, src: im.src, label: im.label }))
+    : (shotGroups[group] || []).map((n) => ({ key: n, src: `${SHOT_DIR}${n}.jpg`, label: SHOT_LABELS[n] || n }));
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -34,7 +38,7 @@ export default function ScreenshotFrame({ group, alt, priority = false, classNam
   }, [index, visible, paused, zoom, shots.length, offset]);
 
   if (!shots.length) return null;
-  const label = SHOT_LABELS[shots[index]] || alt;
+  const label = shots[index].label || alt;
 
   return (
     <figure
@@ -47,21 +51,21 @@ export default function ScreenshotFrame({ group, alt, priority = false, classNam
         <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
         <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
         <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
-        <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-slate-400">hr.wpart.co.in</span>
+        <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-slate-400">{domain}</span>
       </div>
 
       <div className="relative aspect-[16/10] w-full bg-slate-100">
-        {shots.map((name, i) => (
+        {shots.map((s, i) => (
           <img
-            key={name}
-            src={`${SHOT_DIR}${name}.jpg`}
-            alt={i === index ? `${alt}: ${SHOT_LABELS[name] || name}` : ''}
+            key={s.key}
+            src={s.src}
+            alt={i === index ? `${alt}: ${s.label}` : ''}
             aria-hidden={i !== index}
             width="1280"
             height="800"
             loading={priority && i === 0 ? 'eager' : 'lazy'}
-            onError={() => setFailed((f) => ({ ...f, [name]: true }))}
-            className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-1000 ease-in-out ${i === index && !failed[name] ? 'opacity-100' : 'opacity-0'}`}
+            onError={() => setFailed((f) => ({ ...f, [s.key]: true }))}
+            className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-1000 ease-in-out ${i === index && !failed[s.key] ? 'opacity-100' : 'opacity-0'}`}
           />
         ))}
 
@@ -82,11 +86,11 @@ export default function ScreenshotFrame({ group, alt, priority = false, classNam
           <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800">{label}</span>
           {shots.length > 1 && (
             <span className="pointer-events-auto flex gap-1.5">
-              {shots.map((name, i) => (
+              {shots.map((s, i) => (
                 <button
-                  key={name}
+                  key={s.key}
                   type="button"
-                  aria-label={`Show ${SHOT_LABELS[name] || name}`}
+                  aria-label={`Show ${s.label}`}
                   onClick={() => setIndex(i)}
                   className={`h-2 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-2 bg-white/60 hover:bg-white'}`}
                 />
@@ -97,7 +101,7 @@ export default function ScreenshotFrame({ group, alt, priority = false, classNam
       </div>
       {zoom && (
         <Lightbox
-          images={shots.map((name) => ({ src: `${SHOT_DIR}${name}.jpg`, label: SHOT_LABELS[name] || name }))}
+          images={shots.map(({ src, label: l }) => ({ src, label: l }))}
           start={index}
           onClose={() => setZoom(false)}
         />
