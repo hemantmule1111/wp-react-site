@@ -1,6 +1,6 @@
 <?php
 /**
- * Contact form endpoint for the React site (lives next to index.html in /en/).
+ * Contact form endpoint for the React site (named send-enquiry.php because the host blocks contact*.php) (lives next to index.html in /en/).
  * Emails the enquiry to $TO. Spam protection: honeypot field, minimum fill time,
  * per-IP rate limit, validation and length caps, link/keyword filtering.
  */
