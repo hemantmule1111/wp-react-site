@@ -31,6 +31,12 @@ export const pageSeo = {
     description: 'See how WPArt delivers successful WordPress websites and custom software projects for businesses.',
     priority: '0.7',
   },
+  '/studio': {
+    title: 'WPArt Studio | Website Design Portfolio | WPArt',
+    description:
+      'Browse live websites designed and built by WPArt for photographers, clinics, wellness and legal firms. Pick a style and get a website like it.',
+    priority: '0.9',
+  },
   '/workpilot': {
     title: 'WorkPilot HR Software | Free for 5 Logins | WPArt',
     description:

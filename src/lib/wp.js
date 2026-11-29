@@ -36,9 +36,9 @@ export async function getVisitorCount() {
   return (await res.json()).count;
 }
 
-// Contact form: posts to public/contact.php (deployed next to index.html), which emails the enquiry.
+// Contact form: posts to public/send-enquiry.php (deployed next to index.html), which emails the enquiry.
 export async function sendContact(payload) {
-  const res = await fetch(`${import.meta.env.BASE_URL}contact.php`, {
+  const res = await fetch(`${import.meta.env.BASE_URL}send-enquiry.php`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
