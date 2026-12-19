@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Arial resized to Inter's measurements. Text shown before the Inter web font arrives takes the same space,
+   so lines don't re-wrap and push the page down when it loads (Google's CLS score). */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.12%;
+}
+
 html { scroll-behavior: smooth; }
 body { @apply bg-ink text-slate-600 font-sans antialiased; }
 
@@ -27,6 +38,16 @@ body { @apply bg-ink text-slate-600 font-sans antialiased; }
 .wp-content ul { @apply list-disc pl-6; }
 .wp-content ol { @apply list-decimal pl-6; }
 .wp-content blockquote { @apply border-l-4 border-brand-500 pl-4 italic; }
+.wp-content h4 { @apply mt-6 text-lg font-semibold text-slate-900; }
+.wp-content hr { @apply my-8 border-line; }
+.wp-content table { @apply w-full border-collapse text-sm; }
+.wp-content th, .wp-content td { @apply border border-line px-3 py-2 text-left; }
+.wp-content li + li { @apply mt-1.5; }
+.wp-content img { @apply mx-auto h-auto max-w-full; }
+.wp-content pre code { @apply text-slate-800; }
+
+/* AdSense: collapse ad slots Google could not fill, so they don't leave empty gaps */
+ins.adsbygoogle[data-ad-status='unfilled'] { display: none !important; }
 
 /* All page headings share one color (white headings on coloured bands opt out with .text-white) */
 h1:not(.text-white), h2:not(.text-white), h3:not(.text-white), h4:not(.text-white),

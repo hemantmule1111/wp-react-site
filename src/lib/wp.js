@@ -1,28 +1,5 @@
-// Thin client for the WordPress REST API (headless mode).
-const BASE = (import.meta.env.VITE_WP_URL || '').replace(/\/$/, '');
-const API = `${BASE}/wp-json/wp/v2`;
-
-async function request(path) {
-  const res = await fetch(`${API}${path}`);
-  if (!res.ok) throw new Error(`WordPress request failed (${res.status})`);
-  return res.json();
-}
-
-export const getPosts = ({ page = 1, perPage = 9 } = {}) =>
-  request(`/posts?_embed&page=${page}&per_page=${perPage}`);
-
-export const getPostBySlug = async (slug) => {
-  const posts = await request(`/posts?_embed&slug=${encodeURIComponent(slug)}`);
-  return posts[0] ?? null;
-};
-
-export const featuredImage = (post) =>
-  post._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null;
-
-export const stripHtml = (html = '') => html.replace(/<[^>]+>/g, '').trim();
-
-export const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+// Server calls: visitor counter and enquiry forms (PHP scripts in public/, deployed next to index.html).
+// Blog posts no longer come from WordPress: they are Markdown files, see src/lib/blog.js.
 
 // Visitor counter (public/visitors.php, deployed next to index.html).
 // Counts a visit once per browser session; otherwise only reads the total.
@@ -45,6 +22,17 @@ export async function sendContact(payload) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your message (server replied ${res.status}). Please try again.`);
+}
+
+// WPArt Studio "Get a website like this" popup: posts to public/website-enquiry.php, which emails the enquiry.
+export async function sendWebsiteEnquiry(payload) {
+  const res = await fetch(`${import.meta.env.BASE_URL}website-enquiry.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your enquiry (server replied ${res.status}). Please try again.`);
 }
 
 // WorkPilot plan popup: posts to public/plan-enquiry.php, which emails the request.

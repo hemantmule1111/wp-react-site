@@ -2,8 +2,8 @@
 // Keep titles under ~60 characters and descriptions under ~155 so Google doesn't cut them off.
 export const SITE = {
   name: 'WPArt',
-  url: 'https://wpart.co.in/en', // no trailing slash
-  image: 'https://wpart.co.in/en/images/og-image.jpg', // 1200x630, used when sharing links
+  url: 'https://wpart.co.in', // no trailing slash
+  image: 'https://wpart.co.in/images/og-image.jpg', // 1200x630, used when sharing links
   locale: 'en_IN',
 };
 
@@ -32,9 +32,9 @@ export const pageSeo = {
     priority: '0.7',
   },
   '/studio': {
-    title: 'WPArt Studio | Website Design Portfolio | WPArt',
+    title: 'Website Templates for $100 | WPArt Studio',
     description:
-      'Browse live websites designed and built by WPArt for photographers, clinics, wellness and legal firms. Pick a style and get a website like it.',
+      'Website templates for $100: designs by WPArt for photographers, clinics, wellness and legal firms. Browse the live sites and pick yours.',
     priority: '0.9',
   },
   '/workpilot': {
@@ -60,6 +60,16 @@ export const pageSeo = {
       'Tell us about your website, app or software project and get a free consultation and quote. Call 8097 370 227 or send an enquiry.',
     priority: '0.8',
   },
+  '/privacy-policy': {
+    title: 'Privacy Policy | WPArt',
+    description: 'How WPArt collects and uses information on wpart.co.in, including enquiry forms, cookies and Google AdSense advertising.',
+    priority: '0.3',
+  },
+  '/terms': {
+    title: 'Terms of Use | WPArt',
+    description: 'The terms that apply when you use the WPArt website at wpart.co.in.',
+    priority: '0.3',
+  },
 };
 
 // Business details used for structured data (JSON-LD). Keep in sync with the footer.
@@ -67,7 +77,7 @@ export const business = {
   name: 'WPArt',
   legalName: 'WPArt',
   url: 'https://wpart.co.in/',
-  logo: 'https://wpart.co.in/en/images/logo.jpg',
+  logo: 'https://wpart.co.in/images/logo.jpg',
   phone: '+91 8097 370 227',
   email: 'info@wpart.co.in',
   address: {
@@ -77,7 +87,7 @@ export const business = {
     postalCode: '400705',
     addressCountry: 'IN',
   },
-  sameAs: ['https://www.youtube.com/@mulehemant'],
+  sameAs: ['https://www.youtube.com/@mulehemant', 'https://www.facebook.com/profile.php?id=61573690950868'],
 };
 
 export const orgJsonLd = () => ({
@@ -125,6 +135,31 @@ export const breadcrumbJsonLd = (crumbs) => ({
     item: canonical(path),
   })),
 });
+
+// /studio: the offer is one product ("any template for $100"), so it is marked up as a single Product with an
+// Offer (Google only shows product prices for single-product pages, not for lists of products).
+export const studioJsonLd = (sites, price) => [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Ready-Made Business Website Template',
+    description:
+      'A complete business website based on one of WPArt\'s live designs for photographers, clinics, wellness and legal firms, built for your business.',
+    image: sites.map((s) => `${SITE.url}${s.images[0].src}`),
+    brand: { '@type': 'Brand', name: SITE.name },
+    category: 'Website templates',
+    url: canonical('/studio'),
+    offers: {
+      '@type': 'Offer',
+      price: price.replace(/[^0-9.]/g, ''),
+      priceCurrency: price.trim().startsWith('$') ? 'USD' : 'INR',
+      availability: 'https://schema.org/InStock',
+      url: canonical('/studio'),
+      seller: { '@id': 'https://wpart.co.in/#organization' },
+    },
+  },
+  breadcrumbJsonLd([['Home', '/'], ['WPArt Studio', '/studio']]),
+];
 
 export const serviceMeta = (s) => ({
   title: `${s.title} Services | WPArt`,

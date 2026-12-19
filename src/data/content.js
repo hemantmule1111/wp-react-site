@@ -108,9 +108,8 @@ export const fallbackArticles = [
 ];
 
 export const social = [
-  { label: 'Facebook', href: 'https://facebook.com' },
-  { label: 'Youtube', href: 'https://youtube.com' },
-  { label: 'Instagram', href: 'https://instagram.com' },
+  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61573690950868' },
+  { label: 'Youtube', href: 'https://www.youtube.com/@mulehemant' },
 ];
 
 export const helpfulLinks = [
@@ -129,9 +128,14 @@ export const helpfulLinks = [
 export const contact = {
   address: 'B/6, Mangalmurti apartment chs. Service Road, Sector 30A, Vashi, Navi Mumbai, Maharashtra 400705',
   phone: '8097 370 227',
+  // WhatsApp number: country code + number, digits only (used by the chat button and the template form)
+  whatsapp: '918097370227',
   emails: ['contact@wpart.co.in', 'info@wpart.co.in'],
   hours: 'Mon - Sat, 10:00 AM - 7:00 PM',
 };
+
+// Link that opens a WhatsApp chat with WPArt, with `text` already typed in
+export const whatsappLink = (text) => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 
 // YouTube gallery (home page). `start` is in seconds.
 export const youtubeChannel = 'https://www.youtube.com/@mulehemant/videos';

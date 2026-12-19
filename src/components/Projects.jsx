@@ -31,10 +31,11 @@ function FlipCard({ item, effect }) {
   );
 }
 
-export default function Projects() {
+// Defaults are what the /projects page shows; the Studio page passes its own heading.
+export default function Projects({ eyebrow = 'projects', title = 'Websites We Have Delivered' }) {
   return (
-    <Section id="projects" eyebrow="projects" title="Websites We Have Delivered">
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
+    <Section id="projects" eyebrow={eyebrow} title={title}>
+      <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
         {portfolio.map((item, i) => (
           <Reveal key={item.image} delay={(i % 5) * 0.06}>
             <h4 className="mb-2 truncate text-center text-sm font-bold" title={item.name}>{item.name}</h4>

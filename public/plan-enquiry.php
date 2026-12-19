@@ -1,6 +1,6 @@
 <?php
 /**
- * WorkPilot plan enquiry endpoint (lives next to index.html in /en/).
+ * WorkPilot plan enquiry endpoint (lives next to index.html).
  * Emails the plan request from the popup form to $TO. Same spam protection as contact.php:
  * honeypot, minimum fill time, per-IP rate limit, validation and header-injection checks.
  */

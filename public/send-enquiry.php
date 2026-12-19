@@ -1,6 +1,6 @@
 <?php
 /**
- * Contact form endpoint for the React site (named send-enquiry.php because the host blocks contact*.php) (lives next to index.html in /en/).
+ * Contact form endpoint for the React site (named send-enquiry.php because the host blocks contact*.php) (lives next to index.html).
  * Emails the enquiry to $TO. Spam protection: honeypot field, minimum fill time,
  * per-IP rate limit, validation and length caps, link/keyword filtering.
  */
@@ -150,7 +150,7 @@ $html = '<!doctype html><html><body style="margin:0;padding:0;background:#f4f1fb
 	. '</td></tr>'
 	// footer
 	. '<tr><td style="background:#faf7ff;border-radius:0 0 18px 18px;padding:18px 32px;border-top:1px solid #ede9fe;color:#64748b;font-size:12px;line-height:1.7;">'
-	. 'Received ' . $h( $when ) . ' &middot; IP ' . $h( $ip ) . '<br>Sent from the contact form at <a href="https://wpart.co.in/en/contact" style="color:#7c3aed;text-decoration:none;">wpart.co.in/en/contact</a>'
+	. 'Received ' . $h( $when ) . ' &middot; IP ' . $h( $ip ) . '<br>Sent from the contact form at <a href="https://wpart.co.in/contact" style="color:#7c3aed;text-decoration:none;">wpart.co.in/contact</a>'
 	. '</td></tr>'
 	. '</table></td></tr></table></body></html>';
 

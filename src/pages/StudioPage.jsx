@@ -1,23 +1,27 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useSeo } from '../lib/seo.js';
-import { pageSeo } from '../data/seo.js';
-import { studioSites } from '../data/studio.js';
+import { pageSeo, studioJsonLd } from '../data/seo.js';
+import { studioSites, TEMPLATE_PRICE } from '../data/studio.js';
+import { PriceTag, PriceBanner } from '../components/PriceTag.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import ScreenshotFrame from '../components/ScreenshotFrame.jsx';
 import Reveal from '../components/Reveal.jsx';
 import CtaBand from '../components/CtaBand.jsx';
+import Projects from '../components/Projects.jsx';
+import { portfolio } from '../data/portfolio.js';
+import WebsiteEnquiryModal from '../components/WebsiteEnquiryModal.jsx';
 
 const categories = ['All', ...new Set(studioSites.map((s) => s.category))];
 
 export default function StudioPage() {
-  useSeo({ ...pageSeo['/studio'], path: '/studio' });
+  useSeo({ ...pageSeo['/studio'], path: '/studio', jsonLd: studioJsonLd(studioSites, TEMPLATE_PRICE) });
   const [cat, setCat] = useState('All');
+  const [enquire, setEnquire] = useState(null); // site whose "Get a website like this" was clicked
   const sites = cat === 'All' ? studioSites : studioSites.filter((s) => s.category === cat);
 
   return (
     <>
-      <PageHeader title="WPArt Studio" subtitle="Websites we have designed and built. Pick a style you like and we'll build one for your business." />
+      <PageHeader title={`Ready-Made Website Templates for ${TEMPLATE_PRICE}`} crumb="WPArt Studio" subtitle="Websites we have designed and built. Pick a style you like and we'll build one for your business." />
 
       {/* Intro + category filter */}
       <section className="pt-10">
@@ -42,6 +46,10 @@ export default function StudioPage() {
         </div>
       </section>
 
+      <div className="container-x pt-8">
+        <PriceBanner />
+      </div>
+
       {/* One row per website: slider 40% / features 60% */}
       <section className="py-10">
         <div className="container-x space-y-8">
@@ -49,7 +57,10 @@ export default function StudioPage() {
             <Reveal key={s.slug}>
               <article id={s.slug} className="scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-7">
                 <div className="grid items-start gap-8 lg:grid-cols-[2fr_3fr]">
-                  <ScreenshotFrame images={s.images} domain={s.domain} alt={s.name} offset={(i % 3) * 600} priority={i === 0} />
+                  <div className="relative">
+                    <PriceTag />
+                    <ScreenshotFrame images={s.images} domain={s.domain} alt={s.name} offset={(i % 3) * 600} priority={i === 0} />
+                  </div>
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -66,11 +77,15 @@ export default function StudioPage() {
                       ))}
                     </ul>
 
-                    <div className="mt-6 flex flex-wrap gap-3">
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-baseline gap-1.5 rounded-xl border-2 border-dashed border-orange-400 bg-gradient-to-r from-amber-50 to-fuchsia-50 px-4 py-1.5">
+                        <span className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500 bg-clip-text text-2xl font-black text-transparent">{TEMPLATE_PRICE}</span>
+                        <span className="text-xs font-bold uppercase text-slate-500">only</span>
+                      </span>
                       <a href={s.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold hover:bg-orange-50">
                         View live website ↗
                       </a>
-                      <Link to="/contact#contact" className="btn-primary">Get a website like this</Link>
+                      <button type="button" onClick={() => setEnquire(s)} className="btn-primary">Buy this template for {TEMPLATE_PRICE}</button>
                     </div>
                   </div>
                 </div>
@@ -80,7 +95,15 @@ export default function StudioPage() {
         </div>
       </section>
 
+
+      {/* More delivered websites: same grid as the /projects page */}
+      <div className="border-t border-line bg-slate-50/60 pb-6">
+        <Projects eyebrow="more projects" title={`${portfolio.length} More Websites We Have Delivered`} />
+      </div>
+
       <CtaBand />
+
+      {enquire && <WebsiteEnquiryModal site={enquire} onClose={() => setEnquire(null)} />}
     </>
   );
 }

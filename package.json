@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build && node scripts/seo-build.mjs",
     "preview": "vite preview",
-    "deploy": "vite build --mode pages --outDir dist-pages && node -e \"require('fs').copyFileSync('dist-pages/index.html','dist-pages/404.html')\" && gh-pages -d dist-pages"
+    "deploy": "vite build --mode pages --outDir dist-pages && node -e \"require('fs').copyFileSync('dist-pages/index.html','dist-pages/404.html')\" && gh-pages -d dist-pages",
+    "new-post": "node scripts/new-post.mjs",
+    "blog-admin": "node scripts/blog-admin.mjs",
+    "import-wordpress": "node scripts/import-wordpress.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.11.0",
@@ -16,11 +19,15 @@
     "react-router-dom": "^6.27.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
     "gh-pages": "^6.3.0",
+    "gray-matter": "^4.0.3",
+    "marked": "^18.4.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.14",
+    "turndown": "^7.2.5",
     "vite": "^5.4.10"
   }
 }
