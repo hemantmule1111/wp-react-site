@@ -1,0 +1,22 @@
+# The site moved from /en/ to the domain root. Old page links are redirected (301).
+# Real folders that still live in /en/ (the Studio demo sites) keep working.
+# The Studio demo sites are copies of client websites: keep them out of search results so Google doesn't
+# treat them as duplicate content (they still open normally from the Studio page's "View live website" links).
+# `set` (not `always`) adds it to normal pages only, not to the 301 redirects below.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+<IfModule mod_dir.c>
+  DirectorySlash On
+  DirectoryIndex index.html index.php
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /en/
+
+  RewriteRule ^(index\.html)?$ https://wpart.co.in/ [R=301,L]
+  RewriteRule ^(about|contact|projects|services|studio|workpilot|youtube|blog|privacy-policy|terms)(\.html|/)?$ https://wpart.co.in/$1 [R=301,L]
+  RewriteRule ^(services|blog)/([a-z0-9-]+)(\.html|/)?$ https://wpart.co.in/$1/$2 [R=301,L]
+</IfModule>

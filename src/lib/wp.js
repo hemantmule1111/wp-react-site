@@ -1,28 +1,5 @@
-// Thin client for the WordPress REST API (headless mode).
-const BASE = (import.meta.env.VITE_WP_URL || '').replace(/\/$/, '');
-const API = `${BASE}/wp-json/wp/v2`;
-
-async function request(path) {
-  const res = await fetch(`${API}${path}`);
-  if (!res.ok) throw new Error(`WordPress request failed (${res.status})`);
-  return res.json();
-}
-
-export const getPosts = ({ page = 1, perPage = 9 } = {}) =>
-  request(`/posts?_embed&page=${page}&per_page=${perPage}`);
-
-export const getPostBySlug = async (slug) => {
-  const posts = await request(`/posts?_embed&slug=${encodeURIComponent(slug)}`);
-  return posts[0] ?? null;
-};
-
-export const featuredImage = (post) =>
-  post._embedded?.['wp:featuredmedia']?.[0]?.source_url ?? null;
-
-export const stripHtml = (html = '') => html.replace(/<[^>]+>/g, '').trim();
-
-export const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+// Server calls: visitor counter and enquiry forms (PHP scripts in public/, deployed next to index.html).
+// Blog posts no longer come from WordPress: they are Markdown files, see src/lib/blog.js.
 
 // Visitor counter (public/visitors.php, deployed next to index.html).
 // Counts a visit once per browser session; otherwise only reads the total.
@@ -36,24 +13,27 @@ export async function getVisitorCount() {
   return (await res.json()).count;
 }
 
-// Contact form: posts to public/send-enquiry.php (deployed next to index.html), which emails the enquiry.
-export async function sendContact(payload) {
-  const res = await fetch(`${import.meta.env.BASE_URL}send-enquiry.php`, {
+// Enquiry forms: each posts to a PHP script in public/ (deployed next to index.html), which emails the enquiry.
+// The scripts turn away forms sent faster than a person could fill them in (a bot check: payload.elapsed = ms since
+// the form opened). A quick visitor using autofill can beat that time, so wait until it has passed before sending:
+// they just see "Sending…" a moment longer instead of an error. Keep minMs equal to the script's limit.
+async function postForm(script, payload, minMs, failMessage) {
+  const wait = minMs - payload.elapsed;
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait + 250));
+  const res = await fetch(`${import.meta.env.BASE_URL}${script}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, elapsed: Math.max(payload.elapsed, minMs + 250) }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your message (server replied ${res.status}). Please try again.`);
+  if (!res.ok || !data.ok) throw new Error(data.message || `${failMessage} (server replied ${res.status}). Please try again.`);
 }
 
-// WorkPilot plan popup: posts to public/plan-enquiry.php, which emails the request.
-export async function sendPlanEnquiry(payload) {
-  const res = await fetch(`${import.meta.env.BASE_URL}plan-enquiry.php`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your request (server replied ${res.status}). Please try again.`);
-}
+// Contact form on /contact and the homepage: public/send-enquiry.php
+export const sendContact = (payload) => postForm('send-enquiry.php', payload, 4000, 'Could not send your message');
+
+// WPArt Studio "Get a website like this" popup: public/website-enquiry.php
+export const sendWebsiteEnquiry = (payload) => postForm('website-enquiry.php', payload, 2000, 'Could not send your enquiry');
+
+// WorkPilot plan popup: public/plan-enquiry.php
+export const sendPlanEnquiry = (payload) => postForm('plan-enquiry.php', payload, 3000, 'Could not send your request');

@@ -57,7 +57,10 @@ export default function ServiceDetail() {
             <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-fuchsia-600 shadow-sm">
               {service.icon} {service.category}
             </span>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">{service.title}</h1>
+            <h1 className="mt-4 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
+              {service.title}{' '}
+              <span className="mt-1 block text-xl font-bold !text-slate-500 sm:text-2xl">in Navi Mumbai &amp; Mumbai</span>
+            </h1>
             <p className="mt-4 max-w-xl text-lg">{service.tagline}</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/contact#contact" className="btn-primary">Get a free quote</Link>

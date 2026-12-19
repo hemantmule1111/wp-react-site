@@ -2,39 +2,49 @@
 // Keep titles under ~60 characters and descriptions under ~155 so Google doesn't cut them off.
 export const SITE = {
   name: 'WPArt',
-  url: 'https://wpart.co.in/en', // no trailing slash
-  image: 'https://wpart.co.in/en/images/og-image.jpg', // 1200x630, used when sharing links
+  url: 'https://wpart.co.in', // no trailing slash
+  image: 'https://wpart.co.in/images/og-image.jpg', // 1200x630, used when sharing links
   locale: 'en_IN',
 };
 
+// Local SEO: WPArt is in Vashi, Navi Mumbai. Titles, headings and structured data name Navi Mumbai / Mumbai so the
+// site can rank for searches like "website development company in Navi Mumbai", while still serving clients worldwide.
+export const AREA_SERVED = [
+  { '@type': 'City', name: 'Navi Mumbai' },
+  { '@type': 'City', name: 'Mumbai' },
+  { '@type': 'City', name: 'Thane' },
+  { '@type': 'Country', name: 'India' },
+  'Worldwide',
+];
+
 export const pageSeo = {
   '/': {
-    title: 'WPArt | Website, App & Custom Software Development Company',
+    title: 'Website & App Development Company in Navi Mumbai | WPArt',
     description:
-      'WPArt builds websites, web & mobile apps, ERP/CRM and custom software for businesses worldwide. 20+ years of experience, 550+ websites delivered. Get a free quote.',
+      'WPArt is a website, app and custom software development company in Vashi, Navi Mumbai, serving Mumbai and clients worldwide. 550+ websites. Free quote.',
     priority: '1.0',
   },
   '/about': {
-    title: 'About WPArt | Custom Software Development & Design',
+    title: 'About WPArt | Web & Software Company in Navi Mumbai',
     description:
-      'Meet WPArt, a software development agency in Navi Mumbai designing and building websites, web apps, mobile apps and enterprise software for clients in 15+ countries.',
+      'Meet WPArt, a website and software development company in Vashi, Navi Mumbai, building websites, apps and business software for clients in 15+ countries.',
     priority: '0.8',
   },
   '/services': {
-    title: 'Software Development Services | WPArt',
+    title: 'Web & Software Development Services, Navi Mumbai | WPArt',
     description:
-      'Website, web app, mobile app, e-commerce, ERP, CRM, API and UI/UX development, plus testing and support. Explore all WPArt software services.',
+      'Website, web app, mobile app, e-commerce, ERP, CRM, API and UI/UX development, testing and support for businesses in Navi Mumbai, Mumbai and worldwide.',
     priority: '0.9',
   },
   '/projects': {
-    title: 'Our Projects & Case Studies | WPArt',
-    description: 'See how WPArt delivers successful WordPress websites and custom software projects for businesses.',
+    title: 'Website Design Portfolio & Projects | WPArt, Navi Mumbai',
+    description: 'Websites and software WPArt has designed and built for businesses in Navi Mumbai, Mumbai, across India and abroad. See the live client sites.',
     priority: '0.7',
   },
   '/studio': {
-    title: 'WPArt Studio | Website Design Portfolio | WPArt',
+    title: 'Website Templates for $100 | WPArt Studio',
     description:
-      'Browse live websites designed and built by WPArt for photographers, clinics, wellness and legal firms. Pick a style and get a website like it.',
+      'Website templates for $100: designs by WPArt for photographers, clinics, wellness and legal firms. Browse the live sites and pick yours.',
     priority: '0.9',
   },
   '/workpilot': {
@@ -55,10 +65,20 @@ export const pageSeo = {
     priority: '0.7',
   },
   '/contact': {
-    title: 'Contact WPArt | Get a Free Quote for Your Project',
+    title: 'Contact WPArt, Vashi, Navi Mumbai | Free Project Quote',
     description:
-      'Tell us about your website, app or software project and get a free consultation and quote. Call 8097 370 227 or send an enquiry.',
+      'Visit us in Sector 30A, Vashi, Navi Mumbai, call 8097 370 227 or send an enquiry about your website, app or software project for a free quote.',
     priority: '0.8',
+  },
+  '/privacy-policy': {
+    title: 'Privacy Policy | WPArt',
+    description: 'How WPArt collects and uses information on wpart.co.in, including enquiry forms, cookies and Google AdSense advertising.',
+    priority: '0.3',
+  },
+  '/terms': {
+    title: 'Terms of Use | WPArt',
+    description: 'The terms that apply when you use the WPArt website at wpart.co.in.',
+    priority: '0.3',
   },
 };
 
@@ -67,7 +87,7 @@ export const business = {
   name: 'WPArt',
   legalName: 'WPArt',
   url: 'https://wpart.co.in/',
-  logo: 'https://wpart.co.in/en/images/logo.jpg',
+  logo: 'https://wpart.co.in/images/logo.jpg',
   phone: '+91 8097 370 227',
   email: 'info@wpart.co.in',
   address: {
@@ -77,7 +97,7 @@ export const business = {
     postalCode: '400705',
     addressCountry: 'IN',
   },
-  sameAs: ['https://www.youtube.com/@mulehemant'],
+  sameAs: ['https://www.youtube.com/@mulehemant', 'https://www.facebook.com/profile.php?id=61573690950868'],
 };
 
 export const orgJsonLd = () => ({
@@ -95,6 +115,7 @@ export const orgJsonLd = () => ({
       email: business.email,
       description: pageSeo['/'].description,
       address: { '@type': 'PostalAddress', ...business.address },
+      areaServed: AREA_SERVED,
       openingHoursSpecification: {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -126,10 +147,47 @@ export const breadcrumbJsonLd = (crumbs) => ({
   })),
 });
 
-export const serviceMeta = (s) => ({
-  title: `${s.title} Services | WPArt`,
-  description: `${s.tagline} ${s.overview}`.replace(/\s+/g, ' ').slice(0, 155).replace(/\s\S*$/, '') + '…',
-});
+// /studio: the offer is one product ("any template for $100"), so it is marked up as a single Product with an
+// Offer (Google only shows product prices for single-product pages, not for lists of products).
+export const studioJsonLd = (sites, price) => [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Ready-Made Business Website Template',
+    description:
+      'A complete business website based on one of WPArt\'s live designs for photographers, clinics, wellness and legal firms, built for your business.',
+    image: sites.map((s) => `${SITE.url}${s.images[0].src}`),
+    brand: { '@type': 'Brand', name: SITE.name },
+    category: 'Website templates',
+    url: canonical('/studio'),
+    offers: {
+      '@type': 'Offer',
+      price: price.replace(/[^0-9.]/g, ''),
+      priceCurrency: price.trim().startsWith('$') ? 'USD' : 'INR',
+      availability: 'https://schema.org/InStock',
+      url: canonical('/studio'),
+      seller: { '@id': 'https://wpart.co.in/#organization' },
+    },
+  },
+  breadcrumbJsonLd([['Home', '/'], ['WPArt Studio', '/studio']]),
+];
+
+// Service page titles name the location, e.g. "Website Development Company in Navi Mumbai | WPArt": the longest
+// wording that fits in 60 characters. localName: a clearer name where "<title> Company" reads oddly.
+const localName = { 'maintenance-support': 'Website Maintenance & Support', 'software-testing-qa': 'Software Testing & QA Services' };
+export const serviceMeta = (s) => {
+  const name = localName[s.slug];
+  const options = [
+    !name && `${s.title} Company in Navi Mumbai | WPArt`,
+    `${name || s.title} in Navi Mumbai | WPArt`,
+    `${s.title} Services | WPArt`,
+  ].filter(Boolean);
+  return {
+    title: options.find((t) => t.length <= 60) || options[options.length - 1],
+    description:
+      `${s.title} in Navi Mumbai, Mumbai and worldwide. ${s.tagline} ${s.overview}`.replace(/\s+/g, ' ').slice(0, 155).replace(/\s\S*$/, '') + '…',
+  };
+};
 
 export const serviceJsonLd = (s) => {
   const graph = [
@@ -141,7 +199,7 @@ export const serviceJsonLd = (s) => {
       description: s.overview,
       url: canonical(`/services/${s.slug}`),
       provider: { '@id': 'https://wpart.co.in/#organization' },
-      areaServed: 'Worldwide',
+      areaServed: AREA_SERVED,
     },
     breadcrumbJsonLd([['Home', '/'], ['Services', '/services'], [s.title, `/services/${s.slug}`]]),
   ];

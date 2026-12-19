@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { brand, social, helpfulLinks, contact } from '../data/content.js';
 import { services } from '../data/services.js';
 import Logo from './Logo.jsx';
 import AdSlot from './AdSlot.jsx';
+import WhatsAppButton from './WhatsAppButton.jsx';
+import { AD_SLOTS } from '../data/ads.js';
 import useAsync from '../lib/useAsync.js';
 import { getVisitorCount } from '../lib/wp.js';
 
@@ -25,7 +27,7 @@ function VisitorCounter() {
   );
 }
 
-// Round button that appears after scrolling down and smoothly returns to the top
+// Round button that appears after scrolling down and smoothly returns to the top (above the WhatsApp button)
 function BackToTop() {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -39,7 +41,7 @@ function BackToTop() {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Back to top"
-      className={`fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#ff8c00] text-white shadow-lg shadow-orange-500/40 transition duration-300 hover:-translate-y-1 hover:bg-[#e67e00] ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+      className={`fixed bottom-24 right-7 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#ff8c00] text-white shadow-lg shadow-orange-500/40 transition duration-300 hover:-translate-y-1 hover:bg-[#e67e00] ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
       <svg viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
     </button>
@@ -58,6 +60,11 @@ const Heading = ({ children }) => (
 const linkCls = 'inline-block transition hover:translate-x-1 hover:text-[#ff8c00]';
 
 export default function Footer() {
+  // AdSense: the footer is the only ad placement. Not shown on the enquiry form, the legal pages, or the sales
+  // pages (Studio templates, services), where an ad could send a ready-to-buy visitor to a competitor.
+  const { pathname } = useLocation();
+  const showAd =
+    !['/contact', '/privacy-policy', '/terms', '/studio', '/services'].includes(pathname) && !pathname.startsWith('/services/');
   return (
     <footer className="bg-[#172a52] pt-14 text-slate-300">
       <div className="container-x grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.3fr]">
@@ -77,11 +84,7 @@ export default function Footer() {
                 aria-label={s.label}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#ff8c00] text-[#ff8c00] transition hover:bg-[#ff8c00] hover:text-white"
               >
-                {s.label === 'Instagram' ? (
-                  <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" className="fill-current" /></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true"><path d={icons[s.label]} /></svg>
-                )}
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true"><path d={icons[s.label]} /></svg>
               </a>
             ))}
           </div>
@@ -129,18 +132,25 @@ export default function Footer() {
       </div>
 
       {/* Google AdSense: "wpart Footer Ad" */}
-      <div className="container-x pb-6">
-        <AdSlot slot="7849817852" />
-      </div>
+      {showAd && (
+        <div className="container-x pb-6">
+          <AdSlot key={pathname} slot={AD_SLOTS.footer} />
+        </div>
+      )}
 
       {/* Bottom bar */}
       <div className="bg-[#07142f]">
         <VisitorCounter />
         <div className="container-x flex flex-col items-center justify-between gap-2 py-4 text-xs sm:flex-row">
           <p>© {new Date().getFullYear()} {brand}. All rights reserved.</p>
+          <p className="flex gap-4">
+            <Link to="/privacy-policy" className="hover:text-[#ff8c00]">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-[#ff8c00]">Terms of Use</Link>
+          </p>
           <p>Designed and developed by WPArt, Navi Mumbai</p>
         </div>
       </div>
+      <WhatsAppButton />
       <BackToTop />
     </footer>
   );

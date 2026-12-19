@@ -59,4 +59,22 @@ export const detectCurrency = () => {
   return 'USD';
 };
 export const timelines = ['As soon as possible', '1 – 3 months', '3 – 6 months', 'Just exploring'];
-export const allServices = serviceCategories.flatMap((c) => c.services.map((s) => s.title));
+// WPArt Studio "Get a website like this" popup (components/WebsiteEnquiryModal.jsx)
+export const siteTimelines = ['Within 2 weeks', '2 – 4 weeks', '1 – 2 months', '2 – 3 months', 'Flexible / just exploring'];
+export const sitePages = ['1 – 5 pages', '6 – 10 pages', '11 – 20 pages', '20+ pages', 'Not sure yet'];
+export const siteFeatures = [
+  'Contact / enquiry form', 'Online booking / appointments', 'Photo gallery / portfolio', 'Blog / news',
+  'Online payments / shop', 'Pricing / packages', 'Testimonials / reviews', 'Video', 'Multiple languages',
+  'Google Maps / locations', 'SEO setup', 'Logo / branding',
+];
+export const contentOptions = [
+  { value: 'I will provide all text and images', hint: 'You send everything ready to use' },
+  { value: 'I have some content, need help with the rest', hint: 'We fill the gaps' },
+  { value: 'Please write the text and source the images', hint: 'We create the content for you' },
+  { value: 'Reuse content from my current website', hint: 'We move it over and refresh it' },
+];
+export const contentDelivery = ['Email', 'Google Drive / Dropbox link', 'WhatsApp', 'Discuss on a call'];
+export const domainOptions = ['I have a domain and hosting', 'I have a domain only', 'I need both', 'Not sure'];
+export const contactPrefs = ['Email', 'Phone call', 'WhatsApp'];
+
+export const allServices =serviceCategories.flatMap((c) => c.services.map((s) => s.title));

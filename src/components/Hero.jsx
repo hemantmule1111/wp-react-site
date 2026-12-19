@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { heroSlides } from '../data/content.js';
+import { hero, heroSlides } from '../data/content.js';
 
 const INTERVAL = 5000;
 
@@ -57,10 +57,10 @@ export default function Hero() {
             className="grid items-center gap-10 lg:grid-cols-2"
           >
             <div>
-              <p className="mb-0 font-mono text-sm text-accent">{slide.eyebrow}</p>
-              <h1 className="text-[clamp(1.75rem,6vw,2.5rem)] font-extrabold leading-none text-slate-900 sm:text-[clamp(2.25rem,5vw,3rem)] lg:text-[clamp(1.875rem,2.3vw,2.25rem)]">
+              <h1 className="mb-0 font-mono text-sm font-normal !text-accent">{hero.heading}</h1>
+              <h2 className="text-[clamp(1.75rem,6vw,2.5rem)] font-extrabold leading-none text-slate-900 sm:text-[clamp(2.25rem,5vw,3rem)] lg:text-[clamp(1.875rem,2.3vw,2.25rem)]">
                 {slide.title}{slide.breakHighlight ? <br /> : ' '}<span className="gradient-text">{slide.highlight}</span>
-              </h1>
+              </h2>
               <p className="mt-4 max-w-xl border-l-4 border-fuchsia-500 pl-4 text-base italic lg:text-[clamp(1rem,1.4vw,1.125rem)]">“{slide.text}”</p>
               <div className="mt-6 flex flex-wrap gap-4">
                 <Link to={slide.cta.to} className="btn-primary">{slide.cta.label}</Link>

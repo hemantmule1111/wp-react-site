@@ -1,5 +1,8 @@
 // WPArt Studio portfolio. Screenshots live in public/images/studio/<slug>/<page>.jpg (1280x800).
 // Each site: shots = [file name, caption] in slideshow order; features = what the site actually has.
+// Selling price shown on the Studio page and sent with template enquiries
+export const TEMPLATE_PRICE = '$100';
+
 const LIVE_BASE = 'https://wpart.co.in/en';
 
 export const studioSites = [

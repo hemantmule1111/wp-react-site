@@ -1,4 +1,4 @@
-# Apache config for https://wpart.co.in/en/ (React Router + SEO)
+# Apache config for https://wpart.co.in/ (React Router + SEO)
 
 # ---- Compression ----
 <IfModule mod_deflate.c>
@@ -23,19 +23,90 @@
   Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
+# Serve the React site, not a leftover WordPress index.php
+<IfModule mod_dir.c>
+  DirectoryIndex index.html index.php
+</IfModule>
+
 # ---- Routing ----
+<IfModule mod_dir.c>
+  DirectorySlash Off
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /en/
+  RewriteBase /
+
+  # One canonical address: https://wpart.co.in/... (no www, no http). 301 so Google merges ranking signals.
+  # The X-Forwarded-Proto check avoids a redirect loop if the host terminates SSL at a proxy.
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^(.*)$ https://wpart.co.in/$1 [R=301,NE,L]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^(.*)$ https://wpart.co.in/$1 [R=301,NE,L]
+
+  # /index.html asked for directly (old links, bookmarks): 301 to /, so the homepage has one address. THE_REQUEST is
+  # the browser's own request line, so / itself (served from index.html by DirectoryIndex) is not affected.
+  RewriteCond %{THE_REQUEST} \s/index\.html[?\s]
+  RewriteRule ^index\.html$ / [R=301,L]
   RewriteRule ^index\.html$ - [L]
 
+  # Old WordPress categories, tags, authors and feeds -> blog
+  RewriteRule ^(category|tag|author)/ /blog [R=301,L]
+  RewriteRule ^feed/?$ /blog [R=301,L]
+
+  # Old posts (and their attachment pages) -> same post on the React blog
+  RewriteRule ^(springing-into-new-beginnings|elementor-website|woocommerce-websites|shopify-websites|psd-or-figma-into-responsive-website|javascript|react-js|angular|node-js|artificial-intelligence|machine-learning|internet-of-thing|web-development|computer-network|data-analyst|java-programming-language|php|6-coding-trends-for-2025-and-beyond)(/.*)?$ /blog/$1 [R=301,L]
+
+  # Old post images -> local copies
+  RewriteRule ^wp-content/uploads/2021/09/instagram\.jpg$ /images/blog/instagram.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/11\.jpg$ /images/blog/11.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/12\.jpg$ /images/blog/12.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/14\.jpg$ /images/blog/14.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/15\.jpg$ /images/blog/15.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/Javascript\.jpg$ /images/blog/javascript.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/Untitled-1\.jpg$ /images/blog/untitled-1.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/angular\.jpg$ /images/blog/angular.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/nodejs\.jpg$ /images/blog/nodejs.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/Ai\.jpg$ /images/blog/ai.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/what-is-machine-learning\.jpg$ /images/blog/what-is-machine-learning.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/iot\.jpg$ /images/blog/iot.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/web-developement\.jpg$ /images/blog/web-developement.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/computer-network\.jpg$ /images/blog/computer-network.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/Data-analyst\.jpg$ /images/blog/data-analyst.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/java\.jpg$ /images/blog/java.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/php-programming-language\.jpg$ /images/blog/php-programming-language.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/02/Screenshot-2025-03-03-135423-300x225\.png$ /images/blog/screenshot-2025-03-03-135423.png [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/03/12-new11\.jpg$ /images/blog/12-new11.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/03/12-new12\.jpg$ /images/blog/12-new12.jpg [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/03/11\.webp$ /images/blog/11.webp [R=301,L]
+  RewriteRule ^wp-content/uploads/2025/03/12-new13\.jpg$ /images/blog/12-new13.jpg [R=301,L]
+
+  # WordPress admin and login are gone
+  RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php) - [G,L]
+
+  # Pages that also have a folder (services.html + services/, blog.html + blog/): serve them WITHOUT a trailing
+  # slash so the URL matches the canonical tag. Apache's automatic slash redirect is turned off (DirectorySlash
+  # below), /services/ is redirected to /services, and real folders (e.g. /katelynbrookephotos) still get
+  # their slash added.
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html !-f
+  RewriteRule ^(.*[^/])$ /$1/ [R=301,L]
+
   # Pre-rendered pages (about.html, services/website-development.html, ...) so crawlers get each page's own
-  # title, description and social tags. /en/about is served from about.html.
-  RewriteCond %{DOCUMENT_ROOT}/en/$1.html -f
+  # title, description and social tags. /about is served from about.html.
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
   RewriteRule ^(.+?)/?$ $1.html [L]
 
-  # Everything else is handled by React Router
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /en/index.html [L]
+  # /videos is another name for the YouTube gallery
+  RewriteRule ^videos/?$ /youtube [R=301,L]
+
+  # Every real page has its own .html file (rule above), so anything left over doesn't exist: Apache answers
+  # with a real 404 status and the 404 page below. (Serving index.html here returned "200 OK" with the
+  # homepage for any made-up address, which Google reports as a "soft 404".)
 </IfModule>
+
+# ---- Not found ----
+ErrorDocument 404 /404.html

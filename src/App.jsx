@@ -13,6 +13,7 @@ import YoutubePage from './pages/YoutubePage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import BlogList from './pages/BlogList.jsx';
 import BlogPost from './pages/BlogPost.jsx';
+import LegalPage from './pages/LegalPage.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function ScrollToTop() {
@@ -54,6 +55,8 @@ export default function App() {
           <Route path="/blog" element={<BlogList />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-policy" element={<LegalPage path="/privacy-policy" />} />
+          <Route path="/terms" element={<LegalPage path="/terms" />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -21,17 +21,22 @@ export default {
         }])),
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Inter Fallback"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       keyframes: {
+        swing: { '0%,100%': { transform: 'rotate(7deg)' }, '50%': { transform: 'rotate(-5deg)' } },
+        // transform (not left/width) so the sweep doesn't count as a layout shift in Google's CLS score
+        shine: { '0%': { transform: 'translateX(-100%)' }, '60%,100%': { transform: 'translateX(100%)' } },
         marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },
         float: {
           '0%,100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-12px)' },
         },
       },
-      animation: { float: 'float 6s ease-in-out infinite', marquee: 'marquee 40s linear infinite' },
+      animation: {
+        swing: 'swing 3s ease-in-out infinite',
+        shine: 'shine 3.5s ease-in-out infinite', float: 'float 6s ease-in-out infinite', marquee: 'marquee 40s linear infinite' },
     },
   },
   plugins: [],

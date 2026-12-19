@@ -1,6 +1,6 @@
 <?php
 /**
- * Visitor counter for the React site (lives next to index.html in /en/).
+ * Visitor counter for the React site (lives next to index.html).
  * GET  -> { count }          POST -> adds one visit, returns { count }
  * The count starts at 22102 ($START) until visitors-count.txt exists. That file, created on the server, holds the
  * running total; the site zip never contains it, so re-uploading the site does not reset the count.

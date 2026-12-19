@@ -8,7 +8,7 @@ export default function ProjectsPage() {
   useSeo({ ...pageSeo['/projects'], path: '/projects' });
   return (
     <>
-      <PageHeader title="Projects" subtitle="How we deliver successful WordPress websites." />
+      <PageHeader title="Website Design Projects & Portfolio" crumb="Projects" subtitle="Websites we have designed and built for businesses in Navi Mumbai, Mumbai and beyond." />
       <Projects />
       <CtaBand />
     </>

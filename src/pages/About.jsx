@@ -42,7 +42,7 @@ export default function About() {
   useSeo({ ...pageSeo['/about'], path: '/about' });
   return (
     <>
-      <PageHeader title="About" subtitle="Crafting dynamic digital experiences with WordPress." />
+      <PageHeader title="About WPArt" crumb="About" subtitle="A website and software development company in Vashi, Navi Mumbai, building for businesses in Mumbai and 15+ countries." />
 
       {/* 1. Who we are: white, with soft decorative blobs */}
       <div className="relative overflow-hidden bg-white">
