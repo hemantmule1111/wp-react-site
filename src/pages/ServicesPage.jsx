@@ -10,7 +10,7 @@ export default function ServicesPage() {
   useSeo({ ...pageSeo['/services'], path: '/services' });
   return (
     <>
-      <PageHeader title="Services" subtitle="End-to-end software development, from websites and apps to AI, cloud and ongoing support." />
+      <PageHeader title="Web & Software Development Services in Navi Mumbai" crumb="Services" subtitle="End-to-end software development, from websites and apps to AI, cloud and ongoing support." />
       <Services showFilter />
       <ProcessTimeline />
       <TechMarquee />

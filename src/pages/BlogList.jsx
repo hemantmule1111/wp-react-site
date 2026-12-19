@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSeo } from '../lib/seo.js';
 import { pageSeo } from '../data/seo.js';
-import { usePosts, categoriesOf } from '../lib/blog.js';
+import { usePosts, categoriesOf, useHydrating } from '../lib/blog.js';
 import PageHeader from '../components/PageHeader.jsx';
 import PostCard from '../components/PostCard.jsx';
 
@@ -12,14 +12,17 @@ export default function BlogList() {
   const [params, setParams] = useSearchParams();
   const posts = usePosts();
   const categories = useMemo(() => categoriesOf(posts), [posts]);
-  const category = params.get('category') || '';
+  // blog.html is pre-built without ?category= / ?page=: while attaching to it, draw that (all posts, page 1) so it
+  // matches, then React re-draws the requested view straight away (see useHydrating)
+  const hydrating = useHydrating();
+  const category = hydrating ? '' : params.get('category') || '';
   const list = category ? posts.filter((p) => p.category === category) : posts;
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
-  const page = Math.min(Math.max(1, Number(params.get('page')) || 1), pages);
+  const page = hydrating ? 1 : Math.min(Math.max(1, Number(params.get('page')) || 1), pages);
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   // Filtered and paged views are the same content as /blog: keep them out of Google's index
-  useSeo({ ...pageSeo['/blog'], path: '/blog', noindex: Boolean(category || page > 1) });
+  useSeo({ ...pageSeo['/blog'], path: '/blog', noindex: Boolean(params.get('category') || Number(params.get('page')) > 1) });
 
   const go = (next) => {
     const p = new URLSearchParams();

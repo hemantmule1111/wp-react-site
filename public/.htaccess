@@ -45,6 +45,10 @@
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^(.*)$ https://wpart.co.in/$1 [R=301,NE,L]
 
+  # /index.html asked for directly (old links, bookmarks): 301 to /, so the homepage has one address. THE_REQUEST is
+  # the browser's own request line, so / itself (served from index.html by DirectoryIndex) is not affected.
+  RewriteCond %{THE_REQUEST} \s/index\.html[?\s]
+  RewriteRule ^index\.html$ / [R=301,L]
   RewriteRule ^index\.html$ - [L]
 
   # Old WordPress categories, tags, authors and feeds -> blog

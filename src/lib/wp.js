@@ -13,35 +13,27 @@ export async function getVisitorCount() {
   return (await res.json()).count;
 }
 
-// Contact form: posts to public/send-enquiry.php (deployed next to index.html), which emails the enquiry.
-export async function sendContact(payload) {
-  const res = await fetch(`${import.meta.env.BASE_URL}send-enquiry.php`, {
+// Enquiry forms: each posts to a PHP script in public/ (deployed next to index.html), which emails the enquiry.
+// The scripts turn away forms sent faster than a person could fill them in (a bot check: payload.elapsed = ms since
+// the form opened). A quick visitor using autofill can beat that time, so wait until it has passed before sending:
+// they just see "Sending…" a moment longer instead of an error. Keep minMs equal to the script's limit.
+async function postForm(script, payload, minMs, failMessage) {
+  const wait = minMs - payload.elapsed;
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait + 250));
+  const res = await fetch(`${import.meta.env.BASE_URL}${script}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, elapsed: Math.max(payload.elapsed, minMs + 250) }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your message (server replied ${res.status}). Please try again.`);
+  if (!res.ok || !data.ok) throw new Error(data.message || `${failMessage} (server replied ${res.status}). Please try again.`);
 }
 
-// WPArt Studio "Get a website like this" popup: posts to public/website-enquiry.php, which emails the enquiry.
-export async function sendWebsiteEnquiry(payload) {
-  const res = await fetch(`${import.meta.env.BASE_URL}website-enquiry.php`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your enquiry (server replied ${res.status}). Please try again.`);
-}
+// Contact form on /contact and the homepage: public/send-enquiry.php
+export const sendContact = (payload) => postForm('send-enquiry.php', payload, 4000, 'Could not send your message');
 
-// WorkPilot plan popup: posts to public/plan-enquiry.php, which emails the request.
-export async function sendPlanEnquiry(payload) {
-  const res = await fetch(`${import.meta.env.BASE_URL}plan-enquiry.php`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.ok) throw new Error(data.message || `Could not send your request (server replied ${res.status}). Please try again.`);
-}
+// WPArt Studio "Get a website like this" popup: public/website-enquiry.php
+export const sendWebsiteEnquiry = (payload) => postForm('website-enquiry.php', payload, 2000, 'Could not send your enquiry');
+
+// WorkPilot plan popup: public/plan-enquiry.php
+export const sendPlanEnquiry = (payload) => postForm('plan-enquiry.php', payload, 3000, 'Could not send your request');

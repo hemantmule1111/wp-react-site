@@ -38,14 +38,16 @@ for (const s of services) {
   pages.push({ path: `/services/${s.slug}`, ...seo.serviceMeta(s), jsonLd: seo.serviceJsonLd(s), file: `services/${s.slug}.html`, priority: '0.8' });
 }
 
-// After a scheduled post's time, the browser adds it to the top of the pre-built /blog list, which would push the
-// other cards down while the page loads (a layout shift, bad for Core Web Vitals). So until the next build, the list
-// stays invisible from the first paint until React has drawn the current one (src/lib/blog.js usePosts), or 5 s.
-function pendingPostsScript() {
+// blog.html holds the full list as of the build. It is out of date when a scheduled post's time has come since (the
+// browser adds it at the top) or when the address asks for a category or page (?category=SEO, ?page=2): the cards
+// would jump while the page loads, a layout shift that is bad for Core Web Vitals. In those cases the list stays
+// invisible from the first paint until React has drawn the right one (src/lib/blog.js usePosts), or for 5 s at most.
+function blogListScript() {
   const due = scheduled.map((x) => Date.parse(x.date));
-  if (!due.length) return '';
+  const stale = ['/[?&](category|page)=/.test(location.search)', due.length ? `Date.now()>=${Math.min(...due)}` : '']
+    .filter(Boolean).join('||');
   return `<style>.posts-pending [data-post-list]{visibility:hidden}</style>
-    <script>if(Date.now()>=${Math.min(...due)}){var h=document.documentElement;h.classList.add('posts-pending');setTimeout(function(){h.classList.remove('posts-pending')},5000)}</script>`;
+    <script>if(${stale}){var h=document.documentElement;h.classList.add('posts-pending');setTimeout(function(){h.classList.remove('posts-pending')},5000)}</script>`;
 }
 
 async function render(p) {
@@ -70,7 +72,7 @@ async function render(p) {
     `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${ld(seo.orgJsonLd())}</script>`,
     p.jsonLd ? `<script type="application/ld+json" id="page-jsonld">${ld(p.jsonLd)}</script>` : '',
-    p.path === '/blog' ? pendingPostsScript() : '',
+    p.path === '/blog' ? blogListScript() : '',
   ].filter(Boolean).join('\n    ');
   return template
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(p.title)}</title>`)

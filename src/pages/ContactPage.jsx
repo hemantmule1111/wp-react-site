@@ -7,7 +7,7 @@ export default function ContactPage() {
   useSeo({ ...pageSeo['/contact'], path: '/contact' });
   return (
     <>
-      <PageHeader title="Contact" subtitle="Tell us about your project and we'll get back to you." />
+      <PageHeader title="Contact WPArt in Vashi, Navi Mumbai" crumb="Contact" subtitle="Tell us about your project and we'll get back to you." />
       <Contact />
     </>
   );

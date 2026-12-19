@@ -11,11 +11,10 @@ export const whyImages = [
   { src: 'why-analytics.svg', alt: 'Data analytics dashboards' },
 ];
 
+// The home page's main heading (H1, shown small above each slide's big title): says what WPArt is and where,
+// for Google searches like "website development company in Navi Mumbai"
 export const hero = {
-  eyebrow: 'Software Development Agency',
-  title: 'We Build Dynamic Software Modules That',
-  highlight: 'Power Your Business',
-  cta: 'Our Services',
+  heading: 'Website & Software Development Company in Navi Mumbai',
 };
 
 // Slides rotated in the home page carousel

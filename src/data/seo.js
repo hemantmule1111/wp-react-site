@@ -7,28 +7,38 @@ export const SITE = {
   locale: 'en_IN',
 };
 
+// Local SEO: WPArt is in Vashi, Navi Mumbai. Titles, headings and structured data name Navi Mumbai / Mumbai so the
+// site can rank for searches like "website development company in Navi Mumbai", while still serving clients worldwide.
+export const AREA_SERVED = [
+  { '@type': 'City', name: 'Navi Mumbai' },
+  { '@type': 'City', name: 'Mumbai' },
+  { '@type': 'City', name: 'Thane' },
+  { '@type': 'Country', name: 'India' },
+  'Worldwide',
+];
+
 export const pageSeo = {
   '/': {
-    title: 'WPArt | Website, App & Custom Software Development Company',
+    title: 'Website & App Development Company in Navi Mumbai | WPArt',
     description:
-      'WPArt builds websites, web & mobile apps, ERP/CRM and custom software for businesses worldwide. 20+ years of experience, 550+ websites delivered. Get a free quote.',
+      'WPArt is a website, app and custom software development company in Vashi, Navi Mumbai, serving Mumbai and clients worldwide. 550+ websites. Free quote.',
     priority: '1.0',
   },
   '/about': {
-    title: 'About WPArt | Custom Software Development & Design',
+    title: 'About WPArt | Web & Software Company in Navi Mumbai',
     description:
-      'Meet WPArt, a software development agency in Navi Mumbai designing and building websites, web apps, mobile apps and enterprise software for clients in 15+ countries.',
+      'Meet WPArt, a website and software development company in Vashi, Navi Mumbai, building websites, apps and business software for clients in 15+ countries.',
     priority: '0.8',
   },
   '/services': {
-    title: 'Software Development Services | WPArt',
+    title: 'Web & Software Development Services, Navi Mumbai | WPArt',
     description:
-      'Website, web app, mobile app, e-commerce, ERP, CRM, API and UI/UX development, plus testing and support. Explore all WPArt software services.',
+      'Website, web app, mobile app, e-commerce, ERP, CRM, API and UI/UX development, testing and support for businesses in Navi Mumbai, Mumbai and worldwide.',
     priority: '0.9',
   },
   '/projects': {
-    title: 'Our Projects & Case Studies | WPArt',
-    description: 'See how WPArt delivers successful WordPress websites and custom software projects for businesses.',
+    title: 'Website Design Portfolio & Projects | WPArt, Navi Mumbai',
+    description: 'Websites and software WPArt has designed and built for businesses in Navi Mumbai, Mumbai, across India and abroad. See the live client sites.',
     priority: '0.7',
   },
   '/studio': {
@@ -55,9 +65,9 @@ export const pageSeo = {
     priority: '0.7',
   },
   '/contact': {
-    title: 'Contact WPArt | Get a Free Quote for Your Project',
+    title: 'Contact WPArt, Vashi, Navi Mumbai | Free Project Quote',
     description:
-      'Tell us about your website, app or software project and get a free consultation and quote. Call 8097 370 227 or send an enquiry.',
+      'Visit us in Sector 30A, Vashi, Navi Mumbai, call 8097 370 227 or send an enquiry about your website, app or software project for a free quote.',
     priority: '0.8',
   },
   '/privacy-policy': {
@@ -105,6 +115,7 @@ export const orgJsonLd = () => ({
       email: business.email,
       description: pageSeo['/'].description,
       address: { '@type': 'PostalAddress', ...business.address },
+      areaServed: AREA_SERVED,
       openingHoursSpecification: {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -161,10 +172,22 @@ export const studioJsonLd = (sites, price) => [
   breadcrumbJsonLd([['Home', '/'], ['WPArt Studio', '/studio']]),
 ];
 
-export const serviceMeta = (s) => ({
-  title: `${s.title} Services | WPArt`,
-  description: `${s.tagline} ${s.overview}`.replace(/\s+/g, ' ').slice(0, 155).replace(/\s\S*$/, '') + '…',
-});
+// Service page titles name the location, e.g. "Website Development Company in Navi Mumbai | WPArt": the longest
+// wording that fits in 60 characters. localName: a clearer name where "<title> Company" reads oddly.
+const localName = { 'maintenance-support': 'Website Maintenance & Support', 'software-testing-qa': 'Software Testing & QA Services' };
+export const serviceMeta = (s) => {
+  const name = localName[s.slug];
+  const options = [
+    !name && `${s.title} Company in Navi Mumbai | WPArt`,
+    `${name || s.title} in Navi Mumbai | WPArt`,
+    `${s.title} Services | WPArt`,
+  ].filter(Boolean);
+  return {
+    title: options.find((t) => t.length <= 60) || options[options.length - 1],
+    description:
+      `${s.title} in Navi Mumbai, Mumbai and worldwide. ${s.tagline} ${s.overview}`.replace(/\s+/g, ' ').slice(0, 155).replace(/\s\S*$/, '') + '…',
+  };
+};
 
 export const serviceJsonLd = (s) => {
   const graph = [
@@ -176,7 +199,7 @@ export const serviceJsonLd = (s) => {
       description: s.overview,
       url: canonical(`/services/${s.slug}`),
       provider: { '@id': 'https://wpart.co.in/#organization' },
-      areaServed: 'Worldwide',
+      areaServed: AREA_SERVED,
     },
     breadcrumbJsonLd([['Home', '/'], ['Services', '/services'], [s.title, `/services/${s.slug}`]]),
   ];

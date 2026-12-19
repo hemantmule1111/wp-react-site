@@ -28,6 +28,10 @@ const firstPublished = (now) => {
 };
 const noSubscribe = () => () => {};
 
+// True while React attaches to a pre-built page (and while pre-rendering), false otherwise. A pre-built page shows
+// what the build saw, e.g. /blog without ?category=: render that first so it matches, then the real thing.
+export const useHydrating = () => useSyncExternalStore(noSubscribe, () => false, () => true);
+
 // Published posts, newest first. While attaching to a pre-built page React uses the list as it was at build time
 // (so it matches the HTML), then re-renders straight away if a scheduled post has gone live since.
 export function usePosts() {
@@ -36,8 +40,9 @@ export function usePosts() {
     () => (PREVIEW ? 0 : firstPublished(Date.now())),
     () => firstPublished(pageTime())
   );
-  // The pre-built /blog page hides its list while a post scheduled after the build is due (seo-build.mjs,
-  // "posts-pending"), so the new card doesn't push the others around. The list above is up to date by now: show it.
+  // The pre-built /blog page hides its list when what it shows is out of date: a scheduled post has come out since the
+  // build, or the address asks for a category or page (seo-build.mjs, "posts-pending"), so cards don't jump around
+  // while it loads. By the time this runs the list is up to date: show it.
   useEffect(() => { document.documentElement.classList.remove('posts-pending'); }, []);
   return useMemo(() => allPosts.slice(start), [start]);
 }

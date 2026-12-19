@@ -32,7 +32,9 @@ if ( ! is_array( $p ) ) {
 if ( ! empty( $p['website'] ) ) {
 	reply( true ); // honeypot
 }
-if ( (int) ( $p['elapsed'] ?? 0 ) < 4000 ) {
+// Time trap: only 2 fields to fill (name + WhatsApp), so a person with autofill can be quick.
+// The browser waits until this time has passed before sending (src/lib/wp.js), so only bots see this error.
+if ( (int) ( $p['elapsed'] ?? 0 ) < 2000 ) {
 	reply( false, 'Please take a moment to complete the form and try again.', 400 );
 }
 
